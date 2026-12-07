@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>tempo & tuplets</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="stylesheet" href="index.css">
+    </head>
+    <body>
+        <noscript>JavaScript is required to view this page.</noscript>
+
+        <div id="player-area">
+            <h1 id="meter-name">Simple Duple</h1>
+            <p id="meter-explainer">
+                The top portion of the time signature is 2, which means it is simple.<br>
+                Since it is simple, the 2 also means that there are two beats per measure, meaning it is duple.
+            </p>
+
+            <div id="visual">
+                todo
+            </div>
+
+            <div id="player-controls">
+                <button id="to-start">Rewind</button>
+                <button id="pause-play">Play</button>
+                <button id="reset">Reset</button>
+            </div>
+            <div id="misc-controls">
+                <label for="tempo">Tempo (BPM)</label>
+                <input type="number" id="tempo" min="20" max="200" value="90">
+                
+                <label for="notes-mode">Show Note Representation</label>
+                <input type="checkbox" id="notes-mode">
+
+                <label for="chant-mode">Show Chanting</label>
+                <input type="checkbox" id="chant-mode">
+
+                <label for="spoil-meter">Show Meter</label>
+                <input type="checkbox" id="spoil-meter" checked>
+            </div>
+
+        </div>
+
+        <div id="settings-container">
+            <h1>Options</h1>
+            
+            <div id="beats-measure">
+                <h2>Beats per Measure</h2>
+                <p>This represents the top part of the time signature.
+                    It determines the number of beats in each measure.
+                </p>
+                <input type="number" id="beats-per-measure" min="1" max="12" value="2">
+            </div>
+
+            <div id="beat-unit">
+                <h2>Beat Division</h2>
+                <p>This represents the bottom part of the time signature. 
+                    It determines the note value that gets the beat (e.g., 4 means that every beat is a quarter note).
+                </p>
+                <select id="beat-unit">
+                    <option value=2>Half</option>
+                    <option value=4 selected>Quarter</option>
+                    <option value=8>Eighth</option>
+                    <option value=16>Sixteenth</option>
+                </select>
+            </div>
+
+            <div id="tuplet-size">
+                <h2>Tuplet Size</h2>
+                <p>This determines how many notes are played between beats. "Auto" matches the meter.</p>
+                <select id="tuplet-size">
+                    <option value="auto" selected>Auto</option>
+                    <option value="1">None</option>
+                    <option value="2">Duplet</option>
+                    <option value="3">Triplet</option>
+                    <option value="X">N-tuplet</option>
+                </select>
+                <input type="number" id="tuplet-n" min="2" max="12" value="5" style="display: none;">
+            </div>
+
+            <div id="presets">
+                <h2>Song Presets</h2>
+                <p>Listen to the song along with the metronome to get a feel for how these meters feel.</p>
+                <select id="preset-select">
+                    <option value="">None</option>
+                    <option value="random">Random</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="step-by-step">
+            <h1>Step by Step</h1>
+
+        </div>
+
+        <script src="index.js"></script>
+    </body>
+
+</html> 
