@@ -29,6 +29,37 @@ function getMeterName(beats, beatUnit) {
     }
 }
 
+function getBeatCount() {
+    let beats = Number(document.getElementById('beats-per-measure').value);
+    if (beats < 1) {
+        beats = 1;
+    }
+    return beats;
+}
+function getBeatUnit() {
+    let beatUnit = Number(document.getElementById('beat-unit').value);
+    if (beatUnit < 1) {
+        beatUnit = 1;
+    }
+    return beatUnit;
+}
+function getTempo() {
+    let bpm = Number(document.getElementById('tempo').value);
+    if (bpm < 1) {
+        bpm = 1;
+    }
+    return bpm;
+}
+function getTupletSize() {
+    let tuplets = document.getElementById('tuplet-size').value;
+    if (tuplets === "X") {
+        tuplets = Number(document.getElementById('tuplet-n').value);
+    } else {
+        tuplets = Number(tuplets);
+    }
+    return tuplets;
+}
+
 function updateMeter() {
     const beats = Number(document.getElementById('beats-per-measure').value);
     const beatUnit = Number(document.getElementById('beat-unit').value);
@@ -41,23 +72,15 @@ function updatePlayer() {
     const beatsDisplay = document.getElementById('beats-display');
     beatsDisplay.innerHTML = '';
 
-    let beats = Number(document.getElementById('beats-per-measure').value);
-    if (beats < 1) {
-        beats = 1;
-    }
-    let bpm = Number(document.getElementById('tempo').value);
-    if (bpm < 1) {
-        bpm = 1;
-    }
-    let tuplets = document.getElementById('tuplet-size').value;
+    let beats = getBeatCount();
+    let bpm = getTempo();
+    let tuplets = getTupletSize();
 
     const nTuplet = document.getElementById('tuplet-n');
-    if (tuplets === "X") {
+    if (document.getElementById("tuplet-size").value === "X") {
         nTuplet.style.display = 'block';
-        tuplets = Number(nTuplet.value);
     } else {
         nTuplet.style.display = 'none';
-        tuplets = Number(tuplets);
     }
 
     const timePerBeat = 60 / bpm;
@@ -86,7 +109,58 @@ function updatePlayer() {
         beatsDisplay.appendChild(note);
     }
 
+    document.body.style.setProperty('--beat-count', beats);
     document.body.style.setProperty('--beat-speed', `${timePerBeat * beats}s`)
+}
+
+function runBeatAnimation(obj) {
+    obj.classList.add('beat');
+    obj.addEventListener('animationend', beatAnimEnd, { once: true, passive: true });
+}
+function beatAnimEnd(e) {
+    if (e.currentTarget.id === 'visual') console.log("stop");
+    e.currentTarget.classList.remove('beat');
+}
+
+lastBeat = -1;
+function frame() {
+    const timeBar = document.getElementById('time-bar');
+    if (document.body.classList.contains('paused')) {
+        requestAnimationFrame(frame);
+        return;
+    }
+
+    // all of these are in seconds
+    const beats = getBeatCount();
+    const tuplets = getTupletSize();
+    const beatDuration = 60 / getTempo();
+    let timeBarTime = timeBar.getAnimations()[0].currentTime / 1000;
+
+    if (timeBarTime > beatDuration * beats) {
+        timeBar.getAnimations()[0].currentTime = timeBarTime - (beatDuration * beats);
+        timeBarTime = timeBar.getAnimations()[0].currentTime / 1000;
+    }
+
+    const currentBeat = Math.floor(timeBarTime * tuplets / beatDuration);
+    const isNewBeat = currentBeat !== lastBeat;
+    if (isNewBeat) {
+        const notes = document.getElementsByClassName('note');
+        if (currentBeat < notes.length) {
+            runBeatAnimation(notes[currentBeat]);
+        }
+    }
+    lastBeat = currentBeat;
+
+    requestAnimationFrame(frame);
+}
+
+function togglePause() {
+    document.body.classList.toggle('paused');
+    if (document.body.classList.contains('paused')) {
+        document.getElementById('pause-play').innerText = 'Play';
+    } else {
+        document.getElementById('pause-play').innerText = 'Pause';
+    }
 }
 
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
@@ -96,4 +170,15 @@ document.getElementById('tempo').addEventListener('input', updatePlayer);
 document.getElementById('tuplet-size').addEventListener('change', updatePlayer);
 document.getElementById('tuplet-n').addEventListener('input', updatePlayer);
 
+document.getElementById('to-start').addEventListener('click', () => {
+    document.getElementById('time-bar').getAnimations()[0].currentTime = 0;
+    lastBeat = -1;
+    for (const beat of document.getElementsByClassName('note')) {
+        beat.classList.remove('beat');
+        beat.removeEventListener('animationend', beatAnimEnd);
+    }
+})
+document.getElementById('pause-play').addEventListener('click', togglePause);
+
 updateMeter();
+requestAnimationFrame(frame);

@@ -29,20 +29,6 @@ p {
 
     margin: 10px 0px;
 }
-#visual.beat {
-    --beat-speed: 500ms;
-    animation: bg-move calc(var(--beat-speed) - 100ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-
-@keyframes bg-move {
-    0% {
-        background-position: 0 0;
-    }
-    100% {
-        background-position: 100px 0;
-    }
-}
 
 #visual-width-container {
     border-left: 1px solid #777;
@@ -56,6 +42,9 @@ p {
     position: absolute;
 
     animation: bar-move var(--beat-speed) infinite linear;
+}
+.paused #time-bar {
+    animation-play-state: paused;
 }
 @keyframes bar-move {
     0% {
@@ -79,21 +68,42 @@ p {
 .note {
     width: 10px;
     height: 12px;
-    background-color: rgb(255, 255, 155);
+    background-color: var(--note-color);
+    --note-color: rgb(255, 255, 155);
     position: relative;
     margin: calc(var(--beat-padding, 0px) / 2);
 }
 .note.tuplet {
-    height: 8px;
-    background-color: rgb(187, 187, 137);
+    height: 6px;
+    --note-color: rgb(187, 187, 137);
 }
 .note.downbeat {
     margin-left: 0px;
     height: 20px;
-    background-color: rgb(255, 166, 0);
+    --note-color: rgb(255, 166, 0);
 }
 .note.upbeat {
     margin-right: var(--beat-padding, 0px);
+}
+
+.note.beat {
+    animation: note-beat calc(var(--beat-speed) - 50ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
+}
+.note.tuplet.beat {
+    animation: note-beat calc(var(--beat-speed) / 2 - 50ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes note-beat {
+    0% {
+        transform: translateY(10px);
+        background-color: white;
+    }
+    70% {
+        transform: translateY(0px);
+    }
+    100% {
+        transform: translateY(0px);
+        background-color: var(--note-color);
+    }
 }
 
 
