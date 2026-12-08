@@ -43,7 +43,16 @@ function updatePlayer() {
 
     const beats = Number(document.getElementById('beats-per-measure').value);
     const bpm = Number(document.getElementById('tempo').value);
-    const tuplets = Number(document.getElementById('tuplet-size').value);
+    let tuplets = document.getElementById('tuplet-size').value;
+
+    const nTuplet = document.getElementById('tuplet-n');
+    if (tuplets === "X") {
+        nTuplet.style.display = 'block';
+        tuplets = Number(nTuplet.value);
+    } else {
+        nTuplet.style.display = 'none';
+        tuplets = Number(tuplets);
+    }
 
     const timePerBeat = 60 / bpm;
     let beatDistance = timePerBeat * 60;
@@ -77,5 +86,6 @@ document.getElementById('beat-unit').addEventListener('change', updateMeter);
 document.getElementById('spoil-meter').addEventListener('change', updateMeter);
 document.getElementById('tempo').addEventListener('input', updatePlayer);
 document.getElementById('tuplet-size').addEventListener('change', updatePlayer);
+document.getElementById('tuplet-n').addEventListener('input', updatePlayer);
 
 updateMeter();
