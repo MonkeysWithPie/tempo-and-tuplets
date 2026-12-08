@@ -1,0 +1,125 @@
+body {
+    padding: 0;
+    margin: 0;
+    background-color: #444;
+    color: white;
+
+    overflow-x: hidden;
+}
+
+h1 {
+    text-align: center;
+}
+h2 {
+    margin: 4px;
+}
+
+p {
+    margin: 2px 0px;
+    padding: 4px;
+    font-style: italic;
+}
+
+#visual {
+    display: flex;
+    height: 30vh;
+    background-image: url("bar-background.png");
+    background-color: #111;
+    justify-content: center;
+
+    margin: 10px 0px;
+}
+#visual.beat {
+    --beat-speed: 500ms;
+    animation: bg-move calc(var(--beat-speed) - 100ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+
+@keyframes bg-move {
+    0% {
+        background-position: 0 0;
+    }
+    100% {
+        background-position: 100px 0;
+    }
+}
+
+#visual-width-container {
+    position: relative;
+}
+#time-bar {
+    height: 100%;
+    width: 10px;
+    background-color: rgba(255, 251, 0, 0.384);
+    position: absolute;
+
+    animation: bar-move var(--beat-speed) infinite linear;
+}
+@keyframes bar-move {
+    0% {
+        left: 0px;
+    }
+    100% {
+        left: calc(100% - 10px);
+    }
+}
+
+
+#beats-display {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+.note {
+    width: 10px;
+    height: 12px;
+    background-color: rgb(255, 255, 155);
+    position: relative;
+    margin: calc(var(--beat-padding, 0px) / 2);
+}
+.note.tuplet {
+    height: 8px;
+    background-color: rgb(187, 187, 137);
+}
+.note.downbeat {
+    margin-left: 0px;
+    height: 20px;
+    background-color: rgb(255, 166, 0);
+}
+.note.upbeat {
+    margin-right: var(--beat-padding, 0px);
+}
+
+
+
+#misc-controls > div {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+#settings-container > div {
+    padding: 8px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+}
+
+.row {
+    flex-direction: row;
+}
+
+.centered {
+    align-items: center;
+    justify-content: center;
+}
+
+.grid2w {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}

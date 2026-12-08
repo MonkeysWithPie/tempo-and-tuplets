@@ -17,33 +17,46 @@
             </p>
 
             <div id="visual">
-                todo
+                <div id="visual-width-container">
+                    <div id="time-bar"></div>
+                    <div id="beats-display">
+                        <div class="note downbeat"></div>
+                        <div class="note"></div>
+                    </div>
+                </div>
             </div>
 
-            <div id="player-controls">
+            <div id="player-controls" class="container centered row">
                 <button id="to-start">Rewind</button>
                 <button id="pause-play">Play</button>
                 <button id="reset">Reset</button>
             </div>
-            <div id="misc-controls">
-                <label for="tempo">Tempo (BPM)</label>
-                <input type="number" id="tempo" min="20" max="200" value="90">
+            <div id="misc-controls" class="container centered row">
+                <div>
+                    <label for="tempo">Tempo (BPM)</label>
+                    <input type="number" id="tempo" min="20" max="200" value="90">
+                </div>
                 
-                <label for="notes-mode">Show Note Representation</label>
-                <input type="checkbox" id="notes-mode">
+                <div>
+                    <label for="notes-mode">Show Note Representation</label>
+                    <input type="checkbox" id="notes-mode">
+                </div>
 
-                <label for="chant-mode">Show Chanting</label>
-                <input type="checkbox" id="chant-mode">
+                <div>
+                    <label for="chant-mode">Show Chanting</label>
+                    <input type="checkbox" id="chant-mode">
+                </div>
 
-                <label for="spoil-meter">Show Meter</label>
-                <input type="checkbox" id="spoil-meter" checked>
+                <div>
+                    <label for="spoil-meter">Show Meter</label>
+                    <input type="checkbox" id="spoil-meter" checked>
+                </div>
             </div>
 
         </div>
 
-        <div id="settings-container">
-            <h1>Options</h1>
-            
+        <h1>Options</h1>
+        <div id="settings-container" class="grid2w">
             <div id="beats-measure">
                 <h2>Beats per Measure</h2>
                 <p>This represents the top part of the time signature.
@@ -52,7 +65,7 @@
                 <input type="number" id="beats-per-measure" min="1" max="12" value="2">
             </div>
 
-            <div id="beat-unit">
+            <div id="beats-unit">
                 <h2>Beat Division</h2>
                 <p>This represents the bottom part of the time signature. 
                     It determines the note value that gets the beat (e.g., 4 means that every beat is a quarter note).
@@ -65,12 +78,11 @@
                 </select>
             </div>
 
-            <div id="tuplet-size">
+            <div id="tuplets-size">
                 <h2>Tuplet Size</h2>
-                <p>This determines how many notes are played between beats. "Auto" matches the meter.</p>
+                <p>This determines how many notes are played between beats.</p>
                 <select id="tuplet-size">
-                    <option value="auto" selected>Auto</option>
-                    <option value="1">None</option>
+                    <option value="1" selected>None</option>
                     <option value="2">Duplet</option>
                     <option value="3">Triplet</option>
                     <option value="X">N-tuplet</option>
@@ -82,8 +94,7 @@
                 <h2>Song Presets</h2>
                 <p>Listen to the song along with the metronome to get a feel for how these meters feel.</p>
                 <select id="preset-select">
-                    <option value="">None</option>
-                    <option value="random">Random</option>
+                    <option value="">-- Choose --</option>
                 </select>
             </div>
         </div>

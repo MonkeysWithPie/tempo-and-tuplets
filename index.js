@@ -1,9 +1,14 @@
 function getMeterName(beats, beatUnit) {
+    if (!(document.getElementById("spoil-meter").checked)) {
+        return "???"
+    }
+
+
     let tupleType;
     let meterName;
-    const tupleTypes = [undefined, "Single", "Duple", "Triple", "Quadruple"];
+    const tupleTypes = ["Single", "Duple", "Triple", "Quadruple"];
 
-    if ([2,3,4].includes(beats) && [2,4].includes(beatUnit)) {
+    if (beats <= 4) {
         meterName = 'Simple';
         tupleType = beats;
     }
@@ -20,16 +25,57 @@ function getMeterName(beats, beatUnit) {
         return `${meterName} ${tupleType}-tuple`;
     }
     else {
-        return `${meterName} ${tupleTypes[tupleType]}`;
+        return `${meterName} ${tupleTypes[tupleType - 1]}`;
     }
 }
 
 function updateMeter() {
-    const beats = document.getElementById('beats-per-measure').value;
+    const beats = Number(document.getElementById('beats-per-measure').value);
     const beatUnit = Number(document.getElementById('beat-unit').value);
 
     document.getElementById('meter-name').innerText = getMeterName(beats, beatUnit);
+    updatePlayer();
+}
+
+function updatePlayer() {
+    const beatsDisplay = document.getElementById('beats-display');
+    beatsDisplay.innerHTML = '';
+
+    const beats = Number(document.getElementById('beats-per-measure').value);
+    const bpm = Number(document.getElementById('tempo').value);
+    const tuplets = Number(document.getElementById('tuplet-size').value);
+
+    const timePerBeat = 60 / bpm;
+    let beatDistance = timePerBeat * 60;
+    if (beatDistance * beats > (document.body.clientWidth - 10)) {
+        beatDistance = (document.body.clientWidth - 10) / beats;
+    }
+    beatDistance = beatDistance / tuplets;
+
+    document.body.style.setProperty('--beat-padding', `${beatDistance}px`);
+    
+    for (let i = 0; i < beats * tuplets; i++) {
+        const note = document.createElement('div');
+        note.classList.add('note');
+        if (i === 0) {
+            note.classList.add('downbeat');
+        }
+        if (i % tuplets !== 0 && i !== 0) {
+            note.classList.add('tuplet');
+        }
+        if (i === beats * tuplets - 1) {
+            note.classList.add('upbeat');
+        }
+        beatsDisplay.appendChild(note);
+    }
+
+    document.body.style.setProperty('--beat-speed', `${timePerBeat * beats}s`)
 }
 
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
 document.getElementById('beat-unit').addEventListener('change', updateMeter);
+document.getElementById('spoil-meter').addEventListener('change', updateMeter);
+document.getElementById('tempo').addEventListener('input', updatePlayer);
+document.getElementById('tuplet-size').addEventListener('change', updatePlayer);
+
+updateMeter();
