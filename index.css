@@ -45,6 +45,8 @@ p {
 }
 
 #visual-width-container {
+    border-left: 1px solid #777;
+    border-right: 1px solid #777;
     position: relative;
 }
 #time-bar {

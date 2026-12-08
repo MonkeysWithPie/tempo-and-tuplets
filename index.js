@@ -22,7 +22,7 @@ function getMeterName(beats, beatUnit) {
     }
 
     if (tupleType > 4) {
-        return `${meterName} ${tupleType}-tuple`;
+        return `${meterName} ${tupleType}-ruple`;
     }
     else {
         return `${meterName} ${tupleTypes[tupleType - 1]}`;
@@ -41,8 +41,14 @@ function updatePlayer() {
     const beatsDisplay = document.getElementById('beats-display');
     beatsDisplay.innerHTML = '';
 
-    const beats = Number(document.getElementById('beats-per-measure').value);
-    const bpm = Number(document.getElementById('tempo').value);
+    let beats = Number(document.getElementById('beats-per-measure').value);
+    if (beats < 1) {
+        beats = 1;
+    }
+    let bpm = Number(document.getElementById('tempo').value);
+    if (bpm < 1) {
+        bpm = 1;
+    }
     let tuplets = document.getElementById('tuplet-size').value;
 
     const nTuplet = document.getElementById('tuplet-n');
@@ -56,8 +62,10 @@ function updatePlayer() {
 
     const timePerBeat = 60 / bpm;
     let beatDistance = timePerBeat * 60;
-    if (beatDistance * beats > (document.body.clientWidth - 10)) {
-        beatDistance = (document.body.clientWidth - 10) / beats;
+
+    const estimatedWidth = (beatDistance * beats) + (beats * tuplets * 10);
+    if (estimatedWidth > (document.body.clientWidth - 30)) {
+        beatDistance = (document.body.clientWidth - 30 - (beats * tuplets * 10)) / beats;
     }
     beatDistance = beatDistance / tuplets;
 
