@@ -59,6 +59,43 @@ function getTupletSize() {
     }
     return tuplets;
 }
+function getStrongBeats() {
+    if (document.getElementById("spoil-meter").checked === false) {
+        return [];
+    }
+
+    const beats = getBeatCount();
+    const strongBeats = [];
+
+    if (beats < 4) {
+        // simple duple/triple
+        strongBeats.push(0);
+    } else if (beats === 4) {
+        // simple quadruple
+        strongBeats.push(0, 2);
+    } else if (beats % 3 === 0) {
+        // compound
+        for (let i = 0; i < beats; i += 3) {
+            strongBeats.push(i);
+        }
+    } else {
+        // irregular meter; show 3/2/2 patterns
+        let threes = Math.floor(beats / 3);
+        if (beats % 3 === 1) {
+            threes -= 1;
+        }
+        const twos = Math.floor((beats - (threes * 3)) / 2);
+
+        for (let i = 0; i < threes; i++) {
+            strongBeats.push(i * 3);
+        }
+        for (let i = 0; i < twos; i++) {
+            strongBeats.push((threes * 3) + (i * 2));
+        }
+    }
+
+    return strongBeats;
+}
 
 function updateMeter() {
     const beats = Number(document.getElementById('beats-per-measure').value);
@@ -84,7 +121,7 @@ function updatePlayer() {
     }
 
     const timePerBeat = 60 / bpm;
-    let beatDistance = timePerBeat * 60;
+    let beatDistance = timePerBeat * 100;
 
     const estimatedWidth = (beatDistance * beats) + (beats * tuplets * 10);
     if (estimatedWidth > (document.body.clientWidth - 30)) {
@@ -93,12 +130,16 @@ function updatePlayer() {
     beatDistance = beatDistance / tuplets;
 
     document.body.style.setProperty('--beat-padding', `${beatDistance}px`);
+    const strongBeats = getStrongBeats();
     
     for (let i = 0; i < beats * tuplets; i++) {
         const note = document.createElement('div');
         note.classList.add('note');
         if (i === 0) {
             note.classList.add('downbeat');
+        }
+        if (strongBeats.includes(Math.floor(i / tuplets)) && i % tuplets === 0) {
+            note.classList.add('stronger');
         }
         if (i % tuplets !== 0 && i !== 0) {
             note.classList.add('tuplet');

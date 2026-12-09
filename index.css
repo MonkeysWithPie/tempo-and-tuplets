@@ -77,6 +77,10 @@ p {
     height: 6px;
     --note-color: rgb(187, 187, 137);
 }
+.note.stronger {
+    height: 16px;
+    --note-color: rgb(255, 200, 0);
+}
 .note.downbeat {
     margin-left: 0px;
     height: 20px;
