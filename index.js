@@ -165,11 +165,11 @@ function beatAnimEnd(e) {
 
 lastBeat = -1;
 function frame() {
-    const timeBar = document.getElementById('time-bar');
     if (document.body.classList.contains('paused')) {
         requestAnimationFrame(frame);
         return;
     }
+    const timeBar = document.getElementById('time-bar');
 
     // all of these are in seconds
     const beats = getBeatCount();
@@ -189,6 +189,12 @@ function frame() {
         if (currentBeat < notes.length) {
             runBeatAnimation(notes[currentBeat]);
         }
+
+        if (audioContext) {
+            if (currentBeat % tuplets === 0) {
+                document.getElementById('met-tick-norm').play();
+            }
+        }
     }
     lastBeat = currentBeat;
 
@@ -196,12 +202,34 @@ function frame() {
 }
 
 function togglePause() {
+    if (!audioContext) {
+        buildAudioContext();
+    }
+
     document.body.classList.toggle('paused');
     if (document.body.classList.contains('paused')) {
         document.getElementById('pause-play').innerText = 'Play';
     } else {
         document.getElementById('pause-play').innerText = 'Pause';
     }
+}
+
+let audioContext;
+const tickSound = document.getElementById('met-tick-norm');
+
+function buildAudioContext() {
+    audioContext = new AudioContext();
+
+    const tickTrack = audioContext.createMediaElementSource(tickSound);
+    
+    const gainNode = audioContext.createGain();
+    gainNode.gain.value = 0.5;
+    tickTrack.connect(gainNode).connect(audioContext.destination);
+    
+    const volumeControl = document.getElementById('volume');
+    volumeControl.addEventListener('input', () => {
+        gainNode.gain.value = volumeControl.value;
+    });
 }
 
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
