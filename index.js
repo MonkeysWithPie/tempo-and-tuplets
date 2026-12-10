@@ -245,6 +245,31 @@ function buildAudioContext() {
     });
 }
 
+let taps = [];
+let updateInterval;
+document.getElementById('tap-tempo').addEventListener('click', () => {
+    const now = Date.now();
+    taps.push(now);
+
+    if (taps.length > 3) {
+        const intervals = [];
+        for (let i = 1; i < taps.length; i++) {
+            intervals.push(taps[i] - taps[i - 1]);
+        }
+        const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const bpm = Math.round(60000 / avgInterval);
+        document.getElementById('tempo').value = bpm;
+        updatePlayer(false);
+    }
+
+    document.getElementById('tap-tempo').innerHTML = `Tap (${taps.length})`;
+    clearTimeout(updateInterval);
+    updateInterval = setTimeout(() => {
+        taps = [];
+        document.getElementById('tap-tempo').innerHTML = `Tap Tempo`;
+    }, 4000);
+});
+
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
 document.getElementById('beat-unit').addEventListener('change', updateMeter);
 document.getElementById('spoil-meter').addEventListener('change', updateMeter);
