@@ -32,8 +32,10 @@
                 <button id="reset">Reset</button>
             </div>
             <div id="volume-control" class="container centered row">
-                <audio src="metronome-tick.wav" id="met-tick-norm" crossorigin="anonymous"></audio>
-                <audio src="metronome-tick-downbeat.wav" id="met-tick-down" crossorigin="anonymous"></audio>
+                <audio src="metronome.mp3" id="met-tick-norm" crossorigin="anonymous"></audio>
+                <audio src="metronome-strong.mp3" id="met-tick-strong" crossorigin="anonymous"></audio>
+                <audio src="metronome-subdiv.mp3" id="met-tick-subdiv" crossorigin="anonymous"></audio>
+                <audio src="metronome-down.mp3" id="met-tick-down" crossorigin="anonymous"></audio>
 
                 <label for="volume">Volume</label>
                 <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
@@ -46,13 +48,8 @@
                 </div>
                 
                 <div>
-                    <label for="notes-mode">Show Note Representation</label>
-                    <input type="checkbox" id="notes-mode">
-                </div>
-
-                <div>
-                    <label for="chant-mode">Show Chanting</label>
-                    <input type="checkbox" id="chant-mode">
+                    <label for="strong-beats">"Strong" Beats</label>
+                    <input type="checkbox" id="strong-beats" checked>
                 </div>
 
                 <div>
@@ -86,14 +83,14 @@
                 </select>
             </div>
 
-            <div id="tuplets-size">
-                <h2>Tuplet Size</h2>
+            <div id="subdivision-size">
+                <h2>Subdivision Size</h2>
                 <p>This determines how many notes are played between beats.</p>
                 <select id="tuplet-size">
                     <option value="1" selected>None</option>
-                    <option value="2">Duplet</option>
-                    <option value="3">Triplet</option>
-                    <option value="X">N-tuplet</option>
+                    <option value="2">One note</option>
+                    <option value="3">Two notes</option>
+                    <option value="X">Custom</option>
                 </select>
                 <input type="number" id="tuplet-n" min="2" max="12" value="5" style="display: none;">
             </div>

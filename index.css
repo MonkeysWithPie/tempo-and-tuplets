@@ -67,23 +67,26 @@ p {
 }
 .note {
     width: 10px;
-    height: 12px;
+    height: var(--note-height);
+    --note-height: 12px;
     background-color: var(--note-color);
     --note-color: rgb(255, 255, 155);
     position: relative;
     margin: calc(var(--beat-padding, 0px) / 2);
+
+    transition: height 0.2s ease, background-color 0.2s ease;
 }
 .note.tuplet {
-    height: 6px;
+    --note-height: 6px;
     --note-color: rgb(187, 187, 137);
 }
 .note.stronger {
-    height: 16px;
+    --note-height: 16px;
     --note-color: rgb(255, 200, 0);
 }
 .note.downbeat {
     margin-left: 0px;
-    height: 20px;
+    --note-height: 26px;
     --note-color: rgb(255, 166, 0);
 }
 .note.upbeat {
@@ -91,22 +94,33 @@ p {
 }
 
 .note.beat {
-    animation: note-beat calc(var(--beat-speed) - 50ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
+    animation: note-beat calc(var(--beat-speed) / 2 - 50ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
 }
 .note.tuplet.beat {
-    animation: note-beat calc(var(--beat-speed) / 2 - 50ms) 1 cubic-bezier(0.25, 1, 0.5, 1);
+    animation: note-beat-tuplet 500ms 1 cubic-bezier(0.25, 1, 0.5, 1);
 }
 @keyframes note-beat {
     0% {
         transform: translateY(10px);
         background-color: white;
+        height: calc(var(--note-height) + 10px);
     }
-    70% {
+    60% {
         transform: translateY(0px);
+        height: var(--note-height);
     }
     100% {
-        transform: translateY(0px);
         background-color: var(--note-color);
+    }
+}
+@keyframes note-beat-tuplet {
+    0% {
+        background-color: white;
+        height: 10px;
+    }
+    100% {
+        background-color: var(--note-color);
+        height: var(--note-height);
     }
 }
 
