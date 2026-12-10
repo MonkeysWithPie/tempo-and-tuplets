@@ -101,12 +101,10 @@ p {
 }
 @keyframes note-beat {
     0% {
-        transform: translateY(10px);
         background-color: white;
-        height: calc(var(--note-height) + 10px);
+        height: calc(var(--note-height) * 2);
     }
     60% {
-        transform: translateY(0px);
         height: var(--note-height);
     }
     100% {

@@ -176,6 +176,10 @@ function updatePlayer(changeNotes = true) {
 }
 
 function runBeatAnimation(obj) {
+    if (obj.classList.contains('beat')) {
+        obj.classList.remove('beat');
+        return;
+    }
     obj.classList.add('beat');
     obj.addEventListener('animationend', beatAnimEnd, { once: true, passive: true });
 }
@@ -207,6 +211,11 @@ function frame() {
         elapsedTime -= measureChange;
     }
 
+    // prevent time bar drift, which sometimes happens when unfocusing the tab
+    if (Math.abs(timeBar.getAnimations()[0].currentTime - elapsedTime) > 60) {
+        timeBar.getAnimations()[0].currentTime = elapsedTime;
+    }
+
     const currentBeat = Math.floor(elapsedTime / 1000 * tuplets / beatDuration);
     const isNewBeat = currentBeat !== lastBeat;
     lastBeat = currentBeat;
@@ -215,6 +224,7 @@ function frame() {
         if (currentBeat < notes.length) {
             runBeatAnimation(notes[currentBeat]);
 
+            // TODO set up audio buffers instead of this so that audio playback is more precise
             if (currentBeat === 0) {
                 playSound(tickDownSound);
             } else if (currentBeat % tuplets === 0 && getStrongBeats().includes(Math.floor(currentBeat / tuplets))) {
