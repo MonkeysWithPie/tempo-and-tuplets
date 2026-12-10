@@ -105,10 +105,7 @@ function updateMeter() {
     updatePlayer();
 }
 
-function updatePlayer() {
-    const beatsDisplay = document.getElementById('beats-display');
-    beatsDisplay.innerHTML = '';
-
+function updatePlayer(changeNotes = true) {
     let beats = getBeatCount();
     let bpm = getTempo();
     let tuplets = getTupletSize();
@@ -130,6 +127,12 @@ function updatePlayer() {
     beatDistance = beatDistance / tuplets;
 
     document.body.style.setProperty('--beat-padding', `${beatDistance}px`);
+    document.body.style.setProperty('--beat-count', beats);
+    document.body.style.setProperty('--beat-speed', `${timePerBeat * beats}s`)
+    if (!changeNotes) return;
+
+    const beatsDisplay = document.getElementById('beats-display');
+    beatsDisplay.innerHTML = '';
     const strongBeats = getStrongBeats();
     
     for (let i = 0; i < beats * tuplets; i++) {
@@ -150,8 +153,6 @@ function updatePlayer() {
         beatsDisplay.appendChild(note);
     }
 
-    document.body.style.setProperty('--beat-count', beats);
-    document.body.style.setProperty('--beat-speed', `${timePerBeat * beats}s`)
 }
 
 function runBeatAnimation(obj) {
@@ -184,6 +185,7 @@ function frame() {
 
     const currentBeat = Math.floor(timeBarTime * tuplets / beatDuration);
     const isNewBeat = currentBeat !== lastBeat;
+    lastBeat = currentBeat;
     if (isNewBeat) {
         const notes = document.getElementsByClassName('note');
         if (currentBeat < notes.length) {
@@ -191,14 +193,22 @@ function frame() {
         }
 
         if (audioContext) {
-            if (currentBeat % tuplets === 0) {
-                document.getElementById('met-tick-norm').play();
+            if (currentBeat === 0) {
+                playSound(tickDownSound);
+            } else if (currentBeat % tuplets === 0) {
+                playSound(tickSound);
             }
         }
     }
-    lastBeat = currentBeat;
 
     requestAnimationFrame(frame);
+}
+
+function playSound(sound) {
+    if (audioContext) {
+        sound.currentTime = 0;
+        sound.play();
+    }
 }
 
 function togglePause() {
@@ -216,17 +226,20 @@ function togglePause() {
 
 let audioContext;
 const tickSound = document.getElementById('met-tick-norm');
+const tickDownSound = document.getElementById('met-tick-down');
 
 function buildAudioContext() {
     audioContext = new AudioContext();
 
     const tickTrack = audioContext.createMediaElementSource(tickSound);
-    
-    const gainNode = audioContext.createGain();
-    gainNode.gain.value = 0.5;
-    tickTrack.connect(gainNode).connect(audioContext.destination);
+    const tickDownTrack = audioContext.createMediaElementSource(tickDownSound);
     
     const volumeControl = document.getElementById('volume');
+    const gainNode = audioContext.createGain();
+    gainNode.gain.value = volumeControl.value || 0.5;
+    tickTrack.connect(gainNode).connect(audioContext.destination);
+    tickDownTrack.connect(gainNode).connect(audioContext.destination);
+    
     volumeControl.addEventListener('input', () => {
         gainNode.gain.value = volumeControl.value;
     });
@@ -235,7 +248,7 @@ function buildAudioContext() {
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
 document.getElementById('beat-unit').addEventListener('change', updateMeter);
 document.getElementById('spoil-meter').addEventListener('change', updateMeter);
-document.getElementById('tempo').addEventListener('input', updatePlayer);
+document.getElementById('tempo').addEventListener('input', () => updatePlayer(false));
 document.getElementById('tuplet-size').addEventListener('change', updatePlayer);
 document.getElementById('tuplet-n').addEventListener('input', updatePlayer);
 
@@ -250,4 +263,4 @@ document.getElementById('to-start').addEventListener('click', () => {
 document.getElementById('pause-play').addEventListener('click', togglePause);
 
 updateMeter();
-requestAnimationFrame(frame);
+frame();
