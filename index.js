@@ -160,11 +160,11 @@ function runBeatAnimation(obj) {
     obj.addEventListener('animationend', beatAnimEnd, { once: true, passive: true });
 }
 function beatAnimEnd(e) {
-    if (e.currentTarget.id === 'visual') console.log("stop");
     e.currentTarget.classList.remove('beat');
 }
 
-lastBeat = -1;
+let lastBeat = -1;
+let startTime = 0;
 function frame() {
     if (document.body.classList.contains('paused')) {
         requestAnimationFrame(frame);
@@ -176,14 +176,18 @@ function frame() {
     const beats = getBeatCount();
     const tuplets = getTupletSize();
     const beatDuration = 60 / getTempo();
-    let timeBarTime = timeBar.getAnimations()[0].currentTime / 1000;
+    const now = performance.now();
+    let elapsedTime = now - startTime;
 
-    if (timeBarTime > beatDuration * beats) {
-        timeBar.getAnimations()[0].currentTime = timeBarTime - (beatDuration * beats);
-        timeBarTime = timeBar.getAnimations()[0].currentTime / 1000;
+    const measureDuration = beatDuration * beats * 1000;
+    if (elapsedTime > measureDuration) {
+        const measureChange = Math.floor(elapsedTime / (measureDuration)) * measureDuration;
+        timeBar.getAnimations()[0].currentTime = (elapsedTime - measureChange) / 1000;
+        startTime += measureChange;
+        elapsedTime -= measureChange;
     }
 
-    const currentBeat = Math.floor(timeBarTime * tuplets / beatDuration);
+    const currentBeat = Math.floor(elapsedTime / 1000 * tuplets / beatDuration);
     const isNewBeat = currentBeat !== lastBeat;
     lastBeat = currentBeat;
     if (isNewBeat) {
@@ -220,6 +224,8 @@ function togglePause() {
     if (document.body.classList.contains('paused')) {
         document.getElementById('pause-play').innerText = 'Play';
     } else {
+        startTime = performance.now();
+        startTime -= document.getElementById('time-bar').getAnimations()[0].currentTime;
         document.getElementById('pause-play').innerText = 'Pause';
     }
 }
