@@ -1,14 +1,18 @@
 body {
     padding: 0;
     margin: 0;
-    background-color: #444;
+    background-color: #383838;
     color: white;
+    font-family: "Exo 2", Tahoma, sans-serif;
 
     overflow-x: hidden;
 }
 
 h1 {
     text-align: center;
+    padding: 4px;
+    margin: 8px 0px;
+    background-color: #111;
 }
 h2 {
     margin: 4px;
@@ -22,7 +26,7 @@ p {
 
 #visual {
     display: flex;
-    height: 30vh;
+    height: 250px;
     background-image: url("bar-background.png");
     background-color: #111;
     justify-content: center;
@@ -38,8 +42,9 @@ p {
 #time-bar {
     height: 100%;
     width: 10px;
-    background-color: rgba(255, 251, 0, 0.384);
+    background-color: #a49aff62;
     position: absolute;
+    z-index: 1;
 
     animation: bar-move var(--beat-speed) infinite linear;
 }
@@ -53,6 +58,33 @@ p {
     100% {
         left: calc(100% - 10px);
     }
+}
+
+button {
+    width: auto;
+    height: auto;
+    background-color: #222;
+    color: white;
+    padding: 2px;
+    margin: 2px;
+}
+
+input, select {
+    background-color: #222;
+    color: white;
+}
+
+.icon-big {
+    width: 35px;
+    height: 35px;
+}
+.icon-small {
+    width: 20px;
+    height: 20px;
+}
+.icon-big, .icon-small {
+    fill: white;
+    vertical-align: middle;
 }
 
 
@@ -70,7 +102,7 @@ p {
     height: var(--note-height);
     --note-height: 12px;
     background-color: var(--note-color);
-    --note-color: rgb(255, 255, 155);
+    --note-color: #ffff9b;
     position: relative;
     margin: calc(var(--beat-padding, 0px) / 2);
 
@@ -78,16 +110,16 @@ p {
 }
 .note.tuplet {
     --note-height: 6px;
-    --note-color: rgb(187, 187, 137);
+    --note-color: #bbbb89;
 }
 .note.stronger {
     --note-height: 16px;
-    --note-color: rgb(255, 200, 0);
+    --note-color: #ffc800;
 }
 .note.downbeat {
     margin-left: 0px;
     --note-height: 26px;
-    --note-color: rgb(255, 166, 0);
+    --note-color: #ffa600;
 }
 .note.upbeat {
     margin-right: var(--beat-padding, 0px);

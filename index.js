@@ -231,7 +231,8 @@ function frame() {
                 playSound(tickStrongSound);
             } else if (currentBeat % tuplets === 0) {
                 playSound(tickSound);
-            } else {
+            }
+            if (tuplets > 1) {
                 playSound(tickSubdivSound);
             }
         }
@@ -254,11 +255,13 @@ function togglePause() {
 
     document.body.classList.toggle('paused');
     if (document.body.classList.contains('paused')) {
-        document.getElementById('pause-play').innerText = 'Play';
+        document.getElementById("play").style.display = "block";
+        document.getElementById("pause").style.display = "none";
     } else {
         startTime = performance.now();
         startTime -= document.getElementById('time-bar').getAnimations()[0].currentTime;
-        document.getElementById('pause-play').innerText = 'Pause';
+        document.getElementById("play").style.display = "none";
+        document.getElementById("pause").style.display = "block";
     }
 }
 
@@ -332,7 +335,8 @@ document.getElementById('to-start').addEventListener('click', () => {
         beat.removeEventListener('animationend', beatAnimEnd);
     }
 })
-document.getElementById('pause-play').addEventListener('click', togglePause);
+document.getElementById('pause').addEventListener('click', togglePause);
+document.getElementById('play').addEventListener('click', togglePause);
 
 updateMeter();
 frame();
