@@ -317,18 +317,34 @@ function playTick(tickType, offset = 0) {
 }
 
 async function setupAudioBuffers() {
+    if (window.location.protocol.includes("file")) {
+        console.log("falling back to script workaround to prevent CORS errors...")
+        const newScript = document.createElement("script")
+        newScript.src = "offline-sounds.js"
+        document.body.appendChild(newScript)
+        return;
+    }
+
     const offlineContext = new OfflineAudioContext(1, 24000, 24000);
 
     for (const tickType of ['norm', 'strong', 'subdiv', 'down']) {
-        const audioElement = document.getElementById(`met-tick-${tickType}`);
-        
-        const response = await fetch(audioElement.src);
+        const response = await fetch(`metronome-${tickType}.mp3`);
         if (!response.ok) {
             throw new Error(`Failed to load audio file for tick ${tickType}`);
         }
+        if ((new URLSearchParams(document.location.search)).get("createTextData")) {
+            const blobResp = response.clone()
+            const bytes = await blobResp.bytes()
+            console.log(`data for ${tickType}\n${bytes.toBase64()}`)
+        }
+
         const arrayBuffer = await response.arrayBuffer();
         tickBuffers[tickType] = await offlineContext.decodeAudioData(arrayBuffer);
     }
+}
+
+function setAudioBuffer(type, data) {
+    tickBuffers[type] = data;
 }
 
 function buildAudioContext() {
