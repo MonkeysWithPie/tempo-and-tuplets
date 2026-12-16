@@ -27,24 +27,40 @@ p {
 #visual {
     display: flex;
     height: 250px;
-    background-image: url("bar-background.png");
     background-color: #111;
     justify-content: center;
 
     margin: 10px 0px;
+}
+#yt-player-overlay {
+    position: absolute;
+    height: 250px;
+    width: 100%;
+    background-image: url("bar-background.png");
+    background-color: #111;
+    filter: opacity(1);
+    transition: filter 0.5s;
+    z-index: 3;
+}
+#yt-player-overlay.active {
+    filter: opacity(0.5)
+}
+#yt-player-container {
+    position: absolute;
 }
 
 #visual-width-container {
     border-left: 1px solid #777;
     border-right: 1px solid #777;
     position: relative;
+    z-index: 10;
 }
 #time-bar {
     height: 100%;
     width: 10px;
     background-color: #a49aff62;
     position: absolute;
-    z-index: 1;
+    z-index: 11;
 
     animation: bar-move var(--beat-speed) infinite linear;
 }
@@ -73,16 +89,44 @@ input, select {
     background-color: #222;
     color: white;
 }
+input[disabled], select[disabled] {
+    background-color: #111;
+    color: gray;
+}
+
+#play-pause-loading {
+    background-color: #111;
+    width: 43px;
+    height: 43px;
+}
+#play-pause-loading svg {
+    fill: gray;
+    color: gray;
+    
+    animation: cubic-bezier(0.33, 1, 0.68, 1) player-loading-spin calc(var(--beat-speed) / var(--beat-count) ) infinite;
+}
+@keyframes player-loading-spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(60deg);
+    }
+}
 
 .icon-big {
     width: 35px;
     height: 35px;
 }
+.icon-mid {
+    width: 27px;
+    height: 27px;
+}
 .icon-small {
     width: 20px;
     height: 20px;
 }
-.icon-big, .icon-small {
+.icon-big, .icon-small, .icon-mid {
     fill: white;
     vertical-align: middle;
 }

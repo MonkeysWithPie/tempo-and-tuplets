@@ -262,12 +262,14 @@ function scheduleNextTick(instantDownbeat = false) {
     }
 }
 
-function togglePause() {
+function togglePause(state = undefined) {
     if (!audioContext) {
         buildAudioContext();
     }
 
-    document.body.classList.toggle('paused');
+    if (typeof state === "boolean") document.body.classList.toggle('paused', state);
+    else document.body.classList.toggle("paused");
+
     if (document.body.classList.contains('paused')) {
         document.getElementById("play").style.display = "block";
         document.getElementById("pause").style.display = "none";
@@ -278,6 +280,23 @@ function togglePause() {
         scheduleNextTick(true);
         document.getElementById("play").style.display = "none";
         document.getElementById("pause").style.display = "block";
+    }
+
+    if (ytPlayerState === "ACTIVE") {
+        document.getElementById("play-pause-loading").style.display = "none";
+        document.getElementById("yt-player-overlay").classList.add("active");
+
+        if (document.body.classList.contains('paused')) {
+            ytPlayer.pauseVideo();
+        } else {
+            ytPlayer.playVideo();
+        }
+    } else {
+        document.getElementById("yt-player-overlay").classList.remove("active");
+        if (ytPlayerState === "STARTING") {
+            document.getElementById("play").style.display = "none";
+            document.getElementById("play-pause-loading").style.display = "block";
+        }
     }
 }
 
@@ -356,6 +375,9 @@ function buildAudioContext() {
     
     function updateVolume() {
         gainNode.gain.value = (volumeControl.value || 0.5) * 0.5;
+        if (ytPlayer) {
+            ytPlayer.setVolume(volumeControl.value * 100)
+        }
     }
     updateVolume();
 
@@ -387,6 +409,88 @@ document.getElementById('tap-tempo').addEventListener('click', () => {
     }, 4000);
 });
 
+// YT embed setup
+let scriptTag = document.createElement('script');
+scriptTag.src = "https://www.youtube.com/iframe_api";
+const firstScriptTag = document.getElementsByTagName('script')[0];
+firstScriptTag.parentNode.insertBefore(scriptTag, firstScriptTag);
+
+let ytPlayer
+let ytPlayerState = "NO";
+function onYouTubeIframeAPIReady() {
+    ytPlayerState = "READY";
+}
+
+function onYoutubePlayerStateUpdate(data) {
+    const state = data.data
+    const paused = document.body.classList.contains("paused")
+    if (state === 0 && !paused) {
+        ytPlayerState = "READY";
+        document.getElementById("preset-select").value = "";
+        togglePause()
+    }
+    if (state === 1 && paused) { 
+        ytPlayerState = "ACTIVE"
+        togglePause();
+    }
+}
+
+function setupYoutubePlayer(id) {
+    if (!ytPlayer) {
+        if (ytPlayerState === "NO") return false;
+
+        ytPlayer = new YT.Player('yt-player', {
+            height: '250',
+            width: '444',
+            videoId: id,
+            playerVars: {
+                "playsinline": 1,
+                "controls": 0,
+                "disablekb": 1,
+                "fs": 0,
+                "iv_load_policy": 3,
+            },
+            events: {
+                'onStateChange': onYoutubePlayerStateUpdate,
+                'onReady': () => { ytPlayer.playVideo(); ytPlayer.setVolume(Number(document.getElementById("volume").value) * 100) }
+            }
+        });
+        ytPlayerState = "STARTING"
+        return true;
+    }
+    ytPlayer.loadVideoById(id, 0)
+    ytPlayerState = "STARTING";
+    return true;
+}
+
+function prepareSongPreset() {
+    const preset = document.getElementById("preset-select").value;
+    if (preset === "") {
+        if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+        if (ytPlayerState !== "NO") ytPlayerState = "READY"
+        togglePause(true);
+        return;
+    }
+    const songs = {
+        "1": { id: "Hecd3aRfg0s", bpm: 170, measureLength: 5, subdiv: 1 }
+    }
+    const song = songs[preset]
+
+    if (!setupYoutubePlayer(song.id)) {
+        document.getElementById("preset-select").value = "";
+        return;
+    }
+    togglePause(true);
+    document.getElementById("beats-per-measure").value = song.measureLength;
+    document.getElementById("tempo").value = song.bpm;
+    document.getElementById("tuplet-size").value = song.subdiv;
+    document.getElementById('time-bar').getAnimations()[0].currentTime = 0;
+    startTime = performance.now();
+    lastBeat = -1;
+}
+
+document.getElementById("preset-select").addEventListener("change", prepareSongPreset)
+
 document.getElementById('beats-per-measure').addEventListener('input', updateMeter);
 document.getElementById('spoil-meter').addEventListener('change', () => updateMeter(false));
 document.getElementById('strong-beats').addEventListener('change', () => updateMeter(false));
@@ -410,6 +514,11 @@ document.getElementById('to-start').addEventListener('click', () => {
 document.getElementById('pause').addEventListener('click', togglePause);
 document.getElementById('play').addEventListener('click', togglePause);
 
-setupAudioBuffers().then();
+if (window.location.protocol.includes("file")) {
+    document.getElementById("preset-disabled-why").style.display = "block";
+    document.getElementById("preset-select").disabled = true;
+}
+
+setupAudioBuffers();
 updateMeter();
 frame();
