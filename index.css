@@ -8,7 +8,7 @@ body {
     overflow-x: hidden;
 }
 
-h1 {
+h1, #meter-next {
     text-align: center;
     padding: 4px;
     margin: 8px 0px;
@@ -16,6 +16,22 @@ h1 {
 }
 h2 {
     margin: 4px;
+}
+
+#meter-name {
+    margin-bottom: 0px;
+}
+#meter-next {
+    font-size: medium;
+    margin: 0;
+    background-color: #222;
+    overflow-y: hidden;
+    height: 19px;
+    transition: padding 0.5s, height 0.5s;
+}
+#meter-next.hidden {
+    padding: 0;
+    height: 0px;
 }
 
 p {

@@ -97,11 +97,23 @@ function getStrongBeats() {
     return strongBeats;
 }
 
+function updateMeterNext() {
+    if (songMeasureQueue && songMeasureQueue[1]) {
+        document.getElementById("meter-next").classList.toggle("hidden", false);
+        document.getElementById("meter-next").textContent = `Next: ${getMeterName(songMeasureQueue[1][0])} (${songMeasureQueue[0][1]})`
+    } else if (songMeasureQueue) {
+        document.getElementById("meter-next").textContent = `Next: N/A`
+    } else {
+        document.getElementById("meter-next").classList.toggle("hidden", true)
+    }
+}
+
 function updateMeter(changeNotes = true) {
     const beats = Number(document.getElementById('beats-per-measure').value);
     const beatUnit = Number(document.getElementById('beat-unit').value);
 
     document.getElementById('meter-name').innerText = getMeterName(beats, beatUnit);
+    updateMeterNext()
     updatePlayer(changeNotes);
 }
 
@@ -197,18 +209,39 @@ function frame() {
     const timeBar = document.getElementById('time-bar');
     
     // all of these are in milliseconds
-    const beats = getBeatCount();
+    let beats = getBeatCount();
     const tuplets = getTupletSize();
     const beatDuration = 60 / getTempo();
     const now = performance.now();
     let elapsedTime = now - startTime;
+    let currentBeat = Math.floor(elapsedTime / 1000 * tuplets / beatDuration) % (beats * tuplets);
 
     const measureDuration = beatDuration * beats * 1000;
     if (elapsedTime > measureDuration) {
-        const measureChange = Math.floor(elapsedTime / (measureDuration)) * measureDuration;
-        timeBar.getAnimations()[0].currentTime = (elapsedTime - measureChange) / 1000;
-        startTime += measureChange;
-        elapsedTime -= measureChange;
+        let shift = Math.floor(elapsedTime / measureDuration) * measureDuration;
+        if (songMeasureQueue) {
+            let beatsChange = Math.floor(elapsedTime / (beatDuration * 1000));
+            while (beatsChange >= songMeasureQueue[0][0]) {
+                songMeasureQueue[0][1] -= 1;
+                beatsChange -= songMeasureQueue[0][0];
+                if (songMeasureQueue[0][1] <= 0) {
+                    songMeasureQueue.shift()
+                }
+            }
+            if (songMeasureQueue[0][0] !== beats) {
+                beats = songMeasureQueue[0][0]
+                document.getElementById("beats-per-measure").value = songMeasureQueue[0][0]
+                updateMeter(true)
+            } else {
+                updateMeterNext()
+            }
+
+            currentBeat = beatsChange;
+            shift -= beatsChange * beatDuration
+        }
+        timeBar.getAnimations()[0].currentTime = (elapsedTime - shift) / 1000;
+        startTime += shift;
+        elapsedTime -= shift;
     }
 
     // prevent time bar drift, which sometimes happens when unfocusing the tab
@@ -216,7 +249,6 @@ function frame() {
         timeBar.getAnimations()[0].currentTime = elapsedTime;
     }
 
-    const currentBeat = Math.floor(elapsedTime / 1000 * tuplets / beatDuration);
     const isNewBeat = currentBeat !== lastBeat;
     lastBeat = currentBeat;
     if (isNewBeat) {
@@ -375,7 +407,7 @@ function buildAudioContext() {
     
     function updateVolume() {
         gainNode.gain.value = (volumeControl.value || 0.5) * 0.5;
-        if (ytPlayer) {
+        if (ytPlayer && ytPlayer.setVolume) {
             ytPlayer.setVolume(volumeControl.value * 100)
         }
     }
@@ -418,6 +450,7 @@ firstScriptTag.parentNode.insertBefore(scriptTag, firstScriptTag);
 let ytPlayer
 let ytPlayerState = "NO";
 let ytBufferStart;
+let songMeasureQueue;
 function onYouTubeIframeAPIReady() {
     ytPlayerState = "READY";
 }
@@ -428,6 +461,7 @@ function onYoutubePlayerStateUpdate(data) {
     if (state === 0 && !paused) {
         ytPlayerState = "READY";
         document.getElementById("preset-select").value = "";
+        songMeasureQueue = null;
         togglePause()
     }
     if (state === 1 && paused) { 
@@ -479,7 +513,7 @@ function setupYoutubePlayer(id) {
 }
 
 const songs = {
-    "1": { id: "Hecd3aRfg0s", bpm: 170, measureLength: 5, subdiv: 1 },
+    "1": { id: "Hecd3aRfg0s", bpm: 170, measureLength: [[4,1], [5, 12], [3, 2], [5, 12], [3,4], [5, Infinity]], subdiv: 1 },
     "2": { id: "RGedgkRnGAc", bpm: 145, measureLength: 8, subdiv: 1, offset: -50 },
 }
 function prepareSongPreset() {
@@ -487,6 +521,7 @@ function prepareSongPreset() {
     if (preset === "") {
         if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
         if (ytPlayerState !== "NO") ytPlayerState = "READY"
+        songMeasureQueue = null;
         togglePause(true);
         return;
     }
@@ -496,7 +531,13 @@ function prepareSongPreset() {
         document.getElementById("preset-select").value = "";
         return;
     }
-    document.getElementById("beats-per-measure").value = song.measureLength;
+    if (typeof song.measureLength === "number") {
+        document.getElementById("beats-per-measure").value = song.measureLength;
+        songMeasureQueue = null;
+    } else {
+        document.getElementById("beats-per-measure").value = song.measureLength[0][0]
+        songMeasureQueue = song.measureLength
+    }
     document.getElementById("tempo").value = song.bpm;
     document.getElementById("tuplet-size").value = song.subdiv;
     document.getElementById('time-bar').getAnimations()[0].currentTime = 0;
@@ -516,11 +557,12 @@ document.getElementById('tuplet-size').addEventListener('change', updatePlayer);
 document.getElementById('tuplet-n').addEventListener('input', updatePlayer);
 
 document.getElementById('reset').addEventListener('click', () => {
-    document.getElementById("beats-per-measure").value = 4;
+    document.getElementById("beats-per-measure").value = 2;
     document.getElementById("tempo").value = 120;
     document.getElementById("tuplet-size").value = 1;
     document.getElementById('time-bar').getAnimations()[0].currentTime = 0;
     document.getElementById("preset-select").value = "";
+    songMeasureQueue = null;
     if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
     if (ytPlayerState !== "NO") ytPlayerState = "READY"
     startTime = performance.now();
