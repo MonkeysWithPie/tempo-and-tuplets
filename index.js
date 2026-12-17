@@ -523,6 +523,7 @@ function prepareSongPreset() {
         if (ytPlayerState !== "NO") ytPlayerState = "READY"
         songMeasureQueue = null;
         togglePause(true);
+        updateMeterNext();
         return;
     }
     const song = songs[preset]
@@ -536,7 +537,7 @@ function prepareSongPreset() {
         songMeasureQueue = null;
     } else {
         document.getElementById("beats-per-measure").value = song.measureLength[0][0]
-        songMeasureQueue = song.measureLength
+        songMeasureQueue = structuredClone(song.measureLength);
     }
     document.getElementById("tempo").value = song.bpm;
     document.getElementById("tuplet-size").value = song.subdiv;
@@ -592,6 +593,7 @@ if (window.location.protocol.includes("file")) {
     document.getElementById("preset-select").disabled = true;
 }
 
+document.getElementById("preset-select").value = "";
 setupAudioBuffers();
 updateMeter();
 frame();
