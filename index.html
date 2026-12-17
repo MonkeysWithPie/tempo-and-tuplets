@@ -15,11 +15,7 @@
 
         <div id="player-area">
             <h1 id="meter-name">Simple Duple</h1>
-            <h2 id="meter-next" class="hidden">Next: Simple Quadruple (1)</h2>
-            <p id="meter-explainer">
-                The top portion of the time signature is 2, which means it is simple.<br>
-                Since it is simple, the 2 also means that there are two beats per measure, meaning it is duple.
-            </p>
+            <h2 id="meter-next" class="hidden">Next: meow</h2>
 
             <div id="visual">
                 <div id="visual-width-container">
@@ -113,9 +109,34 @@
             </div>
         </div>
 
+        <h1>Determining Meter</h1>
         <div id="step-by-step">
-            <h1>Step by Step</h1>
-
+            <div class="container row">
+                <div>
+                    <h2>For Audio</h2>
+                    <ol>
+                        <li><h3>Hear the rhythm</h3>Listen and tap along to the beat.</li>
+                        <li><h3>Listen for the strong beat</h3>Try to listen for beats that sound stronger than others, and count the amount of beats between each one you hear.
+                            If the amount varies, you probably have an irregular meter.
+                        </li>
+                        <li><h3>Count along</h3>Try to count the beats along with the song. If the "1" of each measure ever sounds like it's in the wrong place, you may want to try step 2 again.</li>
+                    </ol>
+                </div>
+                <div>
+                    <h2>For Sheet Music</h2>
+                    <ol>
+                        <li><h3>Find the time signature</h3>The top half of the time signature is what determines the amount of beats per measure. If you're able to find it, you can skip to the "For Both" section.</li>
+                        <li><h3>Count the measure length</h3>If you're not able to find a time signature, you can instead count the amount of quarter notes. If the amount of quarter notes has a decimal (e.g. 7 eighths), try counting eighths instead, and keep descending if needed.</li>
+                        <li><h3>Check the beaming</h3>If 3 eighth notes are connected together throughout the entire piece, it's likely compound. If 2 are connected, it's probably simple, and if it varies, it's probably irregular.</li>
+                    </ol>
+                </div>
+            </div>
+            <h2>For Both</h2>
+            <ol>
+                <li><h3>Check for compound</h3>If the amount of beats in each measure is a multiple of 3 (and isn't exactly 3), you have a Compound meter.</li>
+                <li><h3>Try to match simple</h3>If the amount is exactly 2, 3, or 4, you have a simple meter. Otherwise, you have irregular.</li>
+                <li><h3>Determine meter length</h3>Remember that meter length can be duple, triple, quadruple, etc. If the meter is simple, use the amount of beats as your meter length. If it's compound, use the amount of beats divided by 3.</li>
+            </ol>
         </div>
 
         <script src="index.js"></script>

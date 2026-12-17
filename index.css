@@ -17,6 +17,12 @@ h1, #meter-next {
 h2 {
     margin: 4px;
 }
+h3 {
+    margin: 4px 0px;
+}
+#step-by-step {
+    padding: 0px 8px;
+}
 
 #meter-name {
     margin-bottom: 0px;
@@ -46,7 +52,7 @@ p {
     background-color: #111;
     justify-content: center;
 
-    margin: 10px 0px;
+    margin-bottom: 10px;
 }
 #yt-player-overlay {
     position: absolute;
