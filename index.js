@@ -60,7 +60,7 @@ function getTupletSize() {
     return tuplets;
 }
 function getStrongBeats() {
-    if (document.getElementById("spoil-meter").checked === false || document.getElementById("strong-beats").checked === false) {
+    if (!document.getElementById("strong-beats").checked) {
         return [];
     }
 
