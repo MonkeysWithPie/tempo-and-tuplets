@@ -60,9 +60,6 @@ function updateMeter(changeNotes = true) {
         tuplets = Number(tuplets);
     }
 
-    if (!document.getElementById("strong-beats").checked) {
-        strongBeats = [];
-    }
     strongBeats = [];
 
     if (beats < 4) {
@@ -90,6 +87,9 @@ function updateMeter(changeNotes = true) {
         for (let i = 0; i < twos; i++) {
             strongBeats.push((threes * 3) + (i * 2));
         }
+    }
+    if (!document.getElementById("strong-beats").checked) {
+        strongBeats = [];
     }
 
     document.getElementById('meter-name').innerText = getMeterName(beats);
@@ -491,6 +491,7 @@ function setupYoutubePlayer(id) {
 const songs = {
     "1": { id: "Hecd3aRfg0s", bpm: 170, measureLength: [[4,1], [5, 12], [3, 2], [5, 12], [3,4], [5, Infinity]], subdiv: 1 },
     "2": { id: "RGedgkRnGAc", bpm: 145, measureLength: 8, subdiv: 1, offset: -50 },
+    "3": { id: "xiGLFu18BV0", bpm: 165, measureLength: 4, subdiv: 1 }
 }
 function prepareSongPreset() {
     const preset = document.getElementById("preset-select").value;
@@ -517,9 +518,10 @@ function prepareSongPreset() {
     }
     document.getElementById("tempo").value = song.bpm;
     document.getElementById("tuplet-size").value = song.subdiv;
-    timeBarAnimation.currentTime = 0;
+    if (timeBarAnimation) timeBarAnimation.currentTime = 0;
     startTime = performance.now();
     lastBeat = -1;
+
     togglePause(true);
     updateMeter(true);
 }
@@ -537,7 +539,7 @@ document.getElementById('reset').addEventListener('click', () => {
     document.getElementById("beats-per-measure").value = 2;
     document.getElementById("tempo").value = 120;
     document.getElementById("tuplet-size").value = 1;
-    timeBarAnimation.currentTime = 0;
+    if (timeBarAnimation) timeBarAnimation.currentTime = 0;
     document.getElementById("preset-select").value = "";
     songMeasureQueue = null;
     if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
@@ -549,7 +551,7 @@ document.getElementById('reset').addEventListener('click', () => {
 })
 
 document.getElementById('to-start').addEventListener('click', () => {
-    timeBarAnimation.currentTime = 0;
+    if (timeBarAnimation) timeBarAnimation.currentTime = 0;
     startTime = performance.now();
     lastBeat = -1;
     resetQueued();
